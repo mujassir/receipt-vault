@@ -5,13 +5,74 @@ enum DocumentKind: String, Codable {
     case image, pdf
 }
 
-/// A store/till receipt, or a bank or wallet transfer confirmation (e.g. a banking-app screenshot).
+/// What a receipt records. Raw values are stored; `purchase` is shown as "Other".
 enum ReceiptType: String, Codable, CaseIterable, Identifiable {
-    case purchase, transfer
+    case transfer, grocery, parking, purchase
+
     var id: String { rawValue }
-    var title: String { self == .purchase ? "Purchase" : "Bank transfer" }
-    var symbolName: String { self == .purchase ? "doc.text" : "arrow.left.arrow.right" }
+
+    var title: String {
+        switch self {
+        case .transfer: "Bank Transfer"
+        case .grocery: "Grocery"
+        case .parking: "Parking"
+        case .purchase: "Other"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .transfer: "Transfer"
+        case .grocery: "Grocery"
+        case .parking: "Parking"
+        case .purchase: "Other"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .transfer: "arrow.left.arrow.right"
+        case .grocery: "cart"
+        case .parking: "parkingsign.circle"
+        case .purchase: "doc.text"
+        }
+    }
 }
+
+/// Why money was transferred.
+enum TransferPurpose: String, Codable, CaseIterable, Identifiable {
+    case loan, service, other
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .loan: "Loan to friend / family"
+        case .service: "Service payment"
+        case .other: "Other"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .loan: "Loan"
+        case .service: "Service"
+        case .other: "Other"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .loan: "person.2"
+        case .service: "wrench.and.screwdriver"
+        case .other: "ellipsis.circle"
+        }
+    }
+}
+
+// MARK: - Dormant models
+// Products and categories are hidden from the UI for now. Their models stay in the schema so
+// existing stores open without a migration and the feature can return later.
 
 @Model
 final class Category {
@@ -74,6 +135,13 @@ final class Receipt {
     var bank: String = ""
     /// Transfer receipts: last 4 digits of the IBAN/account only — never the full number.
     var accountHint: String = ""
+    /// Transfer receipts: loan / service / other. Empty for non-transfers.
+    var purposeRaw: String = ""
+    /// Loans: whether the money has come back, and when.
+    var isRepaid: Bool = false
+    var repaidDate: Date?
+    /// Parking receipts: vehicle plate number. Location/operator is kept in `merchant`.
+    var plate: String = ""
     @Relationship(deleteRule: .nullify, inverse: \Product.receipt)
     var products: [Product]? = []
 
@@ -90,9 +158,22 @@ final class Receipt {
         set { typeRaw = newValue.rawValue }
     }
 
+    var purpose: TransferPurpose? {
+        get { TransferPurpose(rawValue: purposeRaw) }
+        set { purposeRaw = newValue?.rawValue ?? "" }
+    }
+
+    /// A loan that hasn't been paid back yet.
+    var isOutstandingLoan: Bool { type == .transfer && purpose == .loan && !isRepaid }
+
     var displayTitle: String {
         if !merchant.isEmpty { return merchant }
-        return type == .transfer ? "Untitled transfer" : "Untitled receipt"
+        switch type {
+        case .transfer: return "Untitled transfer"
+        case .parking: return "Parking"
+        case .grocery: return "Groceries"
+        case .purchase: return "Untitled receipt"
+        }
     }
 }
 

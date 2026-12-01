@@ -11,7 +11,6 @@ struct ReceiptVaultApp: App {
         } catch {
             fatalError("Could not open the Receipt Vault store: \(error)")
         }
-        Persistence.seedIfNeeded(container.mainContext)
     }
 
     var body: some Scene {
@@ -23,7 +22,7 @@ struct ReceiptVaultApp: App {
 }
 
 enum AppTab: Hashable {
-    case receipts, products, settings
+    case receipts, settings
 }
 
 struct RootView: View {
@@ -36,9 +35,6 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             Tab("Receipts", systemImage: "doc.text", value: AppTab.receipts) {
                 ReceiptListView()
-            }
-            Tab("Products", systemImage: "shippingbox", value: AppTab.products) {
-                ProductListView()
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsView()

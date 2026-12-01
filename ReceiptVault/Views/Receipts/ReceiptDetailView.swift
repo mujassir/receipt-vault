@@ -24,31 +24,50 @@ struct ReceiptDetailView: View {
                 .accessibilityLabel("Open receipt document")
             }
 
-            Section("Details") {
-                LabeledContent("Type") { Label(receipt.type.title, systemImage: receipt.type.symbolName) }
-                if receipt.type == .transfer {
-                    LabeledRow("Beneficiary", receipt.beneficiary)
-                    LabeledRow("Bank / wallet", receipt.bank)
-                    LabeledRow("Account", receipt.accountHint.isEmpty ? "" : "•••• \(receipt.accountHint)")
-                } else {
-                    LabeledRow("Merchant", receipt.merchant)
+            if receipt.purpose == .loan {
+                Section {
+                    Toggle(isOn: Binding(get: { receipt.isRepaid }, set: setRepaid)) {
+                        Label(receipt.isRepaid ? "Repaid" : "Not repaid yet",
+                              systemImage: receipt.isRepaid ? "checkmark.circle.fill" : "hourglass")
+                    }
+                    if receipt.isRepaid, let date = receipt.repaidDate {
+                        LabeledContent("Repaid on", value: date.formatted(date: .abbreviated, time: .omitted))
+                    }
+                } header: {
+                    Text("Loan")
                 }
-                LabeledRow("Date", receipt.purchaseDate?.formatted(date: .abbreviated, time: .omitted) ?? "")
-                LabeledRow(receipt.type == .transfer ? "Amount" : "Total", Money.format(receipt.amount, receipt.currency) ?? "")
-                LabeledRow("Tax", Money.format(receipt.tax, receipt.currency) ?? "")
-                LabeledRow("Reference", receipt.reference)
-                LabeledRow("Added", receipt.createdAt.formatted(date: .abbreviated, time: .shortened))
             }
 
-            Section("Products") {
-                let products = (receipt.products ?? []).sorted { $0.name < $1.name }
-                if products.isEmpty {
-                    Text("No products linked").foregroundStyle(.secondary)
-                } else {
-                    ForEach(products) { product in
-                        NavigationLink(value: product) { ProductRow(product: product) }
+            Section("Details") {
+                LabeledContent("Type") { Label(receipt.type.title, systemImage: receipt.type.symbolName) }
+                let date = receipt.purchaseDate?.formatted(date: .abbreviated, time: .omitted) ?? ""
+                let amount = Money.format(receipt.amount, receipt.currency) ?? ""
+                switch receipt.type {
+                case .transfer:
+                    if let purpose = receipt.purpose {
+                        LabeledContent("Purpose") { Label(purpose.title, systemImage: purpose.symbolName) }
                     }
+                    LabeledRow(receipt.purpose == .loan ? "Lent to" : "Paid to", receipt.beneficiary)
+                    LabeledRow("Amount", amount)
+                    LabeledRow("Date", date)
+                    LabeledRow("Bank / wallet", receipt.bank)
+                    LabeledRow("Account", receipt.accountHint.isEmpty ? "" : "•••• \(receipt.accountHint)")
+                    LabeledRow("Reference", receipt.reference)
+                case .parking:
+                    LabeledRow("Location", receipt.merchant)
+                    LabeledRow("Fee", amount)
+                    LabeledRow("Date", date)
+                    LabeledRow("Plate", receipt.plate)
+                    LabeledRow("Ticket", receipt.reference)
+                    LabeledRow("VAT", Money.format(receipt.tax, receipt.currency) ?? "")
+                case .grocery, .purchase:
+                    LabeledRow("Store", receipt.merchant)
+                    LabeledRow("Total", amount)
+                    LabeledRow("Date", date)
+                    LabeledRow("VAT", Money.format(receipt.tax, receipt.currency) ?? "")
+                    LabeledRow("Receipt no.", receipt.reference)
                 }
+                LabeledRow("Added", receipt.createdAt.formatted(date: .abbreviated, time: .shortened))
             }
 
             if !receipt.tags.isEmpty {
@@ -83,7 +102,14 @@ struct ReceiptDetailView: View {
                 Records.delete(receipt, in: context)
             }
         } message: {
-            Text("The document file is deleted. Linked products are kept.")
+            Text("The receipt and its document file are deleted.")
         }
+    }
+
+    private func setRepaid(_ repaid: Bool) {
+        receipt.isRepaid = repaid
+        receipt.repaidDate = repaid ? .now : nil
+        receipt.updatedAt = .now
+        try? context.save()
     }
 }

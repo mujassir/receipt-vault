@@ -1,135 +1,117 @@
-# Receipt Vault — Spec (v1.1)
+# Receipt Vault — Spec (v1.2)
 
-iPhone app for storing receipts, products, warranties and return deadlines. Local-first, no account, no backend, no ads, no record limits.
+iPhone app for keeping proof of everyday payments: bank transfers, grocery receipts and parking tickets. Local-first, no account, no backend, no ads, no record limits.
 
 ## Phase 1 scope
 
-**In:** receipts, products, warranties, returns, search, dashboard, export/backup, Share Extension, app lock.
-**Out:** notifications, Arabic/RTL, cloud sync, accounts, family sharing, AI chat, email/merchant import, Android.
+**Priority receipt types:**
+1. **Bank transfers**: money sent from a bank or wallet app (Al Rajhi, SNB, STC Pay, …), usually a screenshot. Main uses: **loans to friends and family** (track who owes what) and **service payments** (plumber, driver, tutor, …).
+2. **Grocery receipts**: supermarket and hypermarket till receipts.
+3. **Parking tickets**: paid parking receipts (mall car parks, Mawgif, …).
+4. **Other**: any other receipt.
 
-Phase 1 UI text is in English only. Keep all strings in localization files so Arabic can be added later.
+**In:** the four receipt types, OCR, Share Extension, search and filters, loans-owed tracking, export/backup, app lock.
+**Out for now:** products, categories, warranties, returns, dashboard, notifications, Arabic/RTL UI, cloud sync, accounts, Android. Product and category models stay in the database schema, unused, so they can return without a migration.
+
+Phase 1 UI text is in English only. Keep all strings in localization files so Arabic can be added later. OCR reads both English and Arabic text.
 
 ## Features
 
-### Receipts
-- Two receipt types: **Purchase** (store/till receipt or invoice) and **Bank transfer** (a bank or wallet transfer confirmation, usually a screenshot from Al Rajhi, SNB, STC Pay, etc.).
-- Add a receipt from the camera, Photos, Files, or the Share Sheet (images and PDFs).
-- Crop, correct perspective and enhance images where practical.
-- Run OCR on-device with Vision (English and Arabic text, Arabic digits) and suggest type, merchant, date, total, currency, tax and reference. For transfers it also suggests beneficiary, bank/wallet and the account's last 4 digits. OCR only fills empty fields; the user reviews and corrects every value. Always keep the original file and the recognized text (used for search).
-- Transfer fields: beneficiary, bank/wallet, account last 4 digits (never the full IBAN), transfer reference.
-- Notes, tags, a duplicate warning, sorting and filtering.
-- One receipt can link to many products.
-- View, zoom, edit, share, export and delete receipts.
+### Adding receipts
+- Add a receipt from the camera (VisionKit document scanner: crop, perspective, enhance), Photos, Files, or the Share Sheet (images and PDFs).
+- Run OCR on-device with Vision (English and Arabic, Arabic digits). The parser detects the type and suggests the fields below. OCR only fills empty fields; the user reviews and corrects every value. Keep the original file and the recognized text (used for search).
 
-### Products
-- A product can exist without a receipt.
-- Fields: name, brand, model, serial, category, price, currency, purchase date, merchant, photos, notes, linked receipt.
-- Built-in categories: Electronics, Mobile Phones, Computers & Accessories, Home Appliances, Kitchen Appliances, Furniture, Clothing, Watches & Accessories, Vehicles & Automotive, Tools & Equipment, Other. Users can add their own.
+### Bank transfers
+- Fields: purpose (Loan to friend/family, Service payment, Other), paid to / lent to, amount, currency, date, bank/wallet, account last 4 digits (never the full IBAN), transfer reference, notes.
+- Loans: a Repaid toggle with a repaid date, settable from the receipt screen.
+- The receipts list shows an "Owed to you" summary: the total of unpaid loans per currency, plus a Loans Owed filter.
+- OCR detects transfers from keywords (transfer, beneficiary, IBAN, تحويل, المستفيد, …) and known Saudi banks and wallets, and marks a transfer as a loan when it mentions loan/قرض/سلفة.
 
-### Warranties
-- Fields: start date, duration, end date, provider, reference, document, notes.
-- Duration presets: 30d, 3m, 6m, 1/2/3/5/10y, lifetime, custom. The user can also enter an exact end date.
-- Status: Not registered, Active, Expiring soon, Expired, Lifetime.
-- Purchase date, return deadline, warranty start and warranty end are separate fields.
+### Grocery
+- Fields: store, total, currency, date, VAT, receipt/invoice number, notes.
+- OCR detects grocery receipts from supermarket keywords and chain names (Panda, Tamimi, Danube, Othaim, Lulu, Carrefour, BinDawood, Nesto, …, in English and Arabic).
 
-### Returns
-- Fields: eligibility start, return deadline, exchange deadline, refund status, notes.
-- Status: Within period, Ending soon, Expired, Returned, Exchanged, Refunded.
-- The deadline is entered directly or calculated from a return period the user types in. Never guess a merchant's return policy.
+### Parking
+- Fields: location/operator, fee, currency, date, plate number, ticket number, VAT, notes.
+- OCR detects parking from keywords (parking, car park, Mawgif, entry/exit time, موقف, …) and reads the plate and ticket number.
 
-### Dashboard
-- Counts: products, receipts, active warranties, expiring warranties.
-- Recently added items, plus a list of upcoming warranty and return deadlines.
-- Quick actions: add purchase, scan receipt, add product.
+### Other
+- Fields: store, total, currency, date, VAT, receipt number, notes.
 
-### Search
-- Works offline across products, receipts, merchants, brands, models, serial numbers, notes and categories.
-- Filters: purchase date, warranty status, category, merchant, price range, return status.
+### List, search, viewing
+- Filter chips: All, Transfer, Grocery, Parking, Other, Loans Owed.
+- Search across name, bank, reference, plate, notes, tags and OCR text. Works offline.
+- View with zoom, share, edit, and delete (deleting also removes the file).
 
-### Export & backup
+### Export & backup (next)
 - Export a receipt as PDF or image. Export all records as CSV.
 - Full backup and restore of the metadata and all files, using a versioned format.
 
 ### Settings & security
 - Currencies: one primary currency (default for new records) and up to 3 secondary currencies, both chosen from a searchable list of all ISO currencies. Currency pickers show primary and secondary first, plus "Other Currency…" with search.
-- Date format, categories, backup/restore, About.
-- Optional Face ID / Touch ID lock with a timeout.
+- Storage used, About.
+- Optional Face ID / Touch ID lock with a timeout (next).
 - Use iOS file protection on stored files. Never write receipt contents to logs. No ad or tracking SDKs.
 
 ## Architecture
 
 | Layer | Choice |
 |---|---|
-| UI | SwiftUI, MVVM, repository/service layer |
-| Persistence | SwiftData or Core Data (decide first; the store must live in the App Group) |
-| OCR | Vision; manual entry when OCR fails |
-| On-device AI | Foundation Models where available; optional, the app works without it |
-| Docs/images | PDFKit, Core Image |
-| Targets | App + Share Extension |
+| UI | SwiftUI (iOS 18+) |
+| Persistence | SwiftData, store in the App Group |
+| OCR | Vision `VNRecognizeTextRequest` plus a heuristic parser (`ReceiptParser`); manual entry when OCR fails |
+| Docs/images | PDFKit, VisionKit, ImageIO |
+| Targets | App (`com.mujassir.receiptvault`) + Share Extension (`com.mujassir.receiptvault.share`) |
 
 ### Storage: App Group container
 
-All data goes in the App Group container (`containerURL(forSecurityApplicationGroupIdentifier:)`), not the app's own sandbox.
+All data goes in the App Group container `group.com.mujassir.receiptvault`, not the app's own sandbox.
 
 ```
 <AppGroup>/
   Library/Application Support/
     Database/        persistent store
     Receipts/        original images and PDFs
-    ProductPhotos/
   Library/Caches/
     Thumbnails/      can be regenerated; left out of backups
   Inbox/             Share Extension drops files here
 ```
 
 - Store paths relative to the container. Never store absolute paths or file contents in the database.
-- The Share Extension (`com.mujassir.receiptvault.share`) accepts images and PDFs and writes only to `Inbox/`. The main app opens each inbox file in the review screen (with OCR) when it launches or comes to the foreground, then removes it, so the two processes never write the database at the same time.
+- The Share Extension accepts images and PDFs and writes only to `Inbox/`. The main app opens each inbox file in the review screen (with OCR) when it launches or comes to the foreground, then removes it, so the two processes never write the database at the same time.
 
 ## Data model
 
 | Entity | Fields |
 |---|---|
-| Receipt | id, type (purchase/transfer), merchant, purchaseDate, amount, currency, tax, reference, beneficiary, bank, accountHint, documentPath, ocrText, notes, tags, createdAt, updatedAt |
-| Product | id, name, brand, model, serial, categoryId, price, currency, purchaseDate, merchant, receiptId?, notes, createdAt, updatedAt |
-| Category | id, name, isBuiltIn |
-| ProductPhoto | id, productId, path, createdAt |
-| Warranty | id, productId, provider, startDate, endDate?, duration, reference, documentPath?, notes |
-| ReturnRecord | id, productId, eligibleFrom, returnDeadline, exchangeDeadline, status, refundAmount, notes |
+| Receipt | id, type (transfer/grocery/parking/purchase=Other), merchant, purchaseDate, amount, currency, tax, reference, beneficiary, bank, accountHint, purpose (loan/service/other), isRepaid, repaidDate, plate, documentPath, ocrText, notes, tags, createdAt, updatedAt |
+| Product, Category, ProductPhoto, Warranty, ReturnRecord | Dormant: kept in the schema, no UI |
 
 - Use stable UUIDs everywhere, so records can sync in a later phase.
-- `endDate` is empty for lifetime warranties.
-- Status is calculated from dates, not stored, except Returned, Exchanged and Refunded, which the user sets.
-- To decide before building: what happens on delete (for example, deleting a receipt that has linked products), and the day threshold for "Expiring soon" / "Ending soon".
+- For transfers, `merchant` mirrors `beneficiary` so lists and search treat all types alike.
+- Fields that don't belong to the chosen type are cleared on save.
 
 ## Acceptance criteria
 
 - Unlimited records with no payment or account.
-- Many products can link to one receipt.
-- OCR suggests values for purchase receipts and bank transfer screenshots, and the user can correct every field.
-- Warranty and return dates are calculated correctly and kept separate.
-- Upcoming deadlines appear on the dashboard.
+- OCR suggests the type and values for transfer screenshots, grocery receipts and parking tickets, and the user can correct every field.
+- Loans can be marked repaid, and the unpaid total per currency is visible on the list.
 - A file shared from another app reaches `Inbox/` and appears in the app for review.
-- Search and viewing work offline.
+- Search, filters and viewing work offline.
 - Export and backup/restore work end to end.
-- The app works fully without AI.
 - The app never requests notification permission.
 
 ## Build order
 
-1. Project setup, App Group, navigation
-2. Data model, persistence, file storage
-3. Products
-4. Receipt capture and import
-5. Share Extension
-6. OCR and review
-7. Warranties
-8. Returns
-9. Search
-10. Dashboard
-11. Export and backup
-12. Security, accessibility, testing, App Store prep
+1. ✅ Project setup, App Group, persistence, file storage
+2. ✅ Receipt capture and import, Share Extension
+3. ✅ OCR and review (transfers, grocery, parking)
+4. ✅ Receipt types, loans owed, filters, search
+5. Export and backup
+6. Face ID lock
+7. Security, accessibility, testing, App Store prep
 
 ## Later phases (not in v1)
 
-- **Phase 2:** local notifications for deadlines (iOS caps an app at 64 pending, so schedule a rolling window), Arabic and RTL, advanced AI extraction, AI assistant, warranty-claim drafts, family sharing, optional CloudKit sync, repair and maintenance history.
-- **Phase 3:** email receipt import, online order integration, warranty lookup, reports, insurance documents, Shortcuts/App Intents.
+- **Phase 2:** products and categories (returning), warranties and returns, dashboard, local notifications (e.g. loan reminders), Arabic UI and RTL, AI extraction, optional CloudKit sync, family sharing.
+- **Phase 3:** email receipt import, online order integration, reports, insurance documents, Shortcuts/App Intents.

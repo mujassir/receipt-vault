@@ -12,6 +12,8 @@ struct ParsedReceipt: Equatable {
     var beneficiary: String?
     var bank: String?
     var accountHint: String?
+    var purpose: TransferPurpose?
+    var plate: String?
 
     var isEmpty: Bool {
         merchant == nil && date == nil && total == nil && tax == nil && reference == nil
@@ -26,10 +28,10 @@ enum ReceiptParser {
         let text = lines.joined(separator: "\n")
         var result = ParsedReceipt()
 
-        result.type = isTransfer(text) ? .transfer : .purchase
+        result.type = isTransfer(text) ? .transfer : isParking(text) ? .parking : isGrocery(text) ? .grocery : .purchase
         result.currency = currency(in: text)
         result.total = total(in: lines, transfer: result.type == .transfer)
-        result.tax = result.type == .purchase ? tax(in: lines) : nil
+        result.tax = result.type == .transfer ? nil : tax(in: lines)
         result.date = date(in: lines, now: now, dayFirst: dayFirst)
         result.reference = reference(in: lines)
         result.bank = bank(in: text)
@@ -38,7 +40,9 @@ enum ReceiptParser {
         if result.type == .transfer {
             result.beneficiary = beneficiary(in: lines)
             result.merchant = result.beneficiary
+            result.purpose = containsAny(text, loanKeywords) ? .loan : nil
         } else {
+            if result.type == .parking { result.plate = plate(in: lines) }
             result.merchant = merchant(in: lines)
         }
         return result
@@ -80,6 +84,25 @@ enum ReceiptParser {
             || hits >= 2
     }
 
+    private static let parkingKeywords = [
+        "parking", "car park", "carpark", "mawgif", "mawaqif", "entry time", "exit time", "time in", "time out",
+        "parking fee", "valet", "موقف", "مواقف", "وقت الدخول", "وقت الخروج", "رسوم الوقوف",
+    ]
+
+    static func isParking(_ text: String) -> Bool { containsAny(text, parkingKeywords) }
+
+    private static let groceryKeywords = [
+        "supermarket", "hypermarket", "grocery", "groceries", "mini market", "minimarket", "panda", "tamimi", "danube",
+        "othaim", "lulu", "carrefour", "bindawood", "bin dawood", "nesto", "manuel market", "farm superstores",
+        "al raya", "fresh market", "vegetables", "fruits", "bakery",
+        "سوبرماركت", "هايبر", "بقالة", "تموينات", "بنده", "التميمي", "الدانوب", "العثيم", "لولو", "كارفور",
+        "بن داود", "أسواق", "اسواق", "خضار", "مخبز",
+    ]
+
+    static func isGrocery(_ text: String) -> Bool { containsAny(text, groceryKeywords) }
+
+    private static let loanKeywords = ["loan", "lend", "borrow", "قرض", "سلفة", "سلفه", "دين", "استلاف"]
+
     // MARK: - Money
 
     private static let amountRegex = try! NSRegularExpression(
@@ -100,8 +123,9 @@ enum ReceiptParser {
         ["grand total", "total amount", "amount due", "net total", "total due", "total paid", "الإجمالي", "الاجمالي", "اجمالي", "إجمالي"],
         ["total", "المجموع", "المبلغ الإجمالي"],
         ["amount", "transfer amount", "amount paid", "paid", "المبلغ", "مبلغ"],
+        ["parking fee", "fee", "charge", "رسوم الوقوف", "رسوم"],
     ]
-    private static let notTotalKeywords = ["subtotal", "sub total", "sub-total", "total vat", "total tax", "excl", "before vat", "قبل الضريبة", "items", "qty", "quantity", "balance", "الرصيد", "fee", "رسوم", "change", "cash"]
+    private static let notTotalKeywords = ["subtotal", "sub total", "sub-total", "total vat", "total tax", "excl", "before vat", "قبل الضريبة", "items", "qty", "quantity", "balance", "الرصيد", "fees", "transfer fee", "commission", "عمولة", "رسوم التحويل", "change", "cash"]
 
     static func total(in lines: [String], transfer: Bool) -> Decimal? {
         for tier in totalKeywords {
@@ -218,8 +242,8 @@ enum ReceiptParser {
     private static let referenceLabels = [
         "reference number", "reference no", "ref no", "ref. no", "ref #", "ref:", "reference", "transaction id",
         "transaction no", "transaction number", "transaction ref", "transfer number", "transfer no", "operation number",
-        "invoice no", "invoice number", "invoice #", "receipt no", "receipt number", "receipt #", "order no", "order number", "rrn",
-        "رقم العملية", "الرقم المرجعي", "رقم المرجع", "المرجع", "رقم الحوالة", "رقم التحويل", "رقم الفاتورة", "رقم الإيصال",
+        "ticket no", "ticket number", "ticket #", "ticket", "invoice no", "invoice number", "invoice #", "receipt no", "receipt number", "receipt #", "order no", "order number", "rrn",
+        "رقم العملية", "الرقم المرجعي", "رقم المرجع", "المرجع", "رقم الحوالة", "رقم التحويل", "رقم الفاتورة", "رقم الإيصال", "رقم التذكرة",
     ]
     private static let tokenRegex = try! NSRegularExpression(pattern: #"[A-Za-z0-9][A-Za-z0-9\-]{4,}"#)
 
@@ -274,6 +298,19 @@ enum ReceiptParser {
         if let m = ibanRegex.firstMatch(in: text.uppercased(), range: range) {
             let digits = ns.substring(with: m.range).filter(\.isNumber)
             return digits.count >= 4 ? String(digits.suffix(4)) : nil
+        }
+        return nil
+    }
+
+    private static let plateLabels = ["plate number", "plate no", "plate", "vehicle no", "vehicle", "car no", "رقم اللوحة", "اللوحة", "لوحة"]
+
+    static func plate(in lines: [String]) -> String? {
+        for (i, line) in lines.enumerated() where containsAny(line, plateLabels) {
+            for candidate in [stripLabels(line, plateLabels)] + (i + 1 < lines.count ? [lines[i + 1]] : []) {
+                let value = candidate.trimmingCharacters(in: CharacterSet(charactersIn: " :-|#\t"))
+                let digits = value.filter(\.isNumber).count
+                if (1...4).contains(digits), value.count <= 12 { return value }
+            }
         }
         return nil
     }

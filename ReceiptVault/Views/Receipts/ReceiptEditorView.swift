@@ -12,13 +12,16 @@ struct ReceiptEditorView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Product.name) private var allProducts: [Product]
 
-    @State private var type: ReceiptType = .purchase
+    @State private var type: ReceiptType = .transfer
     @State private var merchant = ""
     @State private var beneficiary = ""
     @State private var bank = ""
     @State private var accountHint = ""
+    @State private var purpose: TransferPurpose = .other
+    @State private var isRepaid = false
+    @State private var repaidDate: Date? = nil
+    @State private var plate = ""
     @State private var purchaseDate: Date? = Self.initialDate
     @State private var amountText = ""
     @State private var taxText = ""
@@ -27,7 +30,6 @@ struct ReceiptEditorView: View {
     @State private var tagsText = ""
     @State private var notes = ""
     @State private var ocrText = ""
-    @State private var linkedProductIDs: Set<UUID> = []
     @State private var errorMessage: String?
     @State private var loaded = false
     @State private var scanState: ScanState = .idle
@@ -51,56 +53,22 @@ struct ReceiptEditorView: View {
 
                 Section {
                     Picker("Type", selection: $type) {
-                        ForEach(ReceiptType.allCases) { Text($0.title).tag($0) }
+                        ForEach(ReceiptType.allCases) { Text($0.shortTitle).tag($0) }
                     }
                     .pickerStyle(.segmented)
                 }
 
-                if type == .transfer {
-                    Section("Transfer") {
-                        TextField("Beneficiary (paid to)", text: $beneficiary)
-                        TextField("Bank / wallet", text: $bank)
-                        TextField("Account last 4 digits", text: $accountHint)
-                            .keyboardType(.numberPad)
-                            .onChange(of: accountHint) { _, value in
-                                let digits = String(value.filter(\.isNumber).suffix(4))
-                                if digits != value { accountHint = digits }
-                            }
-                    }
-                }
-
-                Section("Details") {
-                    if type == .purchase {
-                        TextField("Merchant", text: $merchant)
-                    }
-                    OptionalDatePicker(title: type == .transfer ? "Transfer Date" : "Purchase Date", date: $purchaseDate)
-                    HStack {
-                        TextField(type == .transfer ? "Amount" : "Total", text: $amountText).keyboardType(.decimalPad)
-                        CurrencyPicker(code: $currency).labelsHidden().fixedSize()
-                    }
-                    if type == .purchase {
-                        TextField("Tax", text: $taxText).keyboardType(.decimalPad)
-                    }
-                    TextField(type == .transfer ? "Transfer reference" : "Transaction reference", text: $reference)
-                        .autocorrectionDisabled()
-                }
-
-                Section {
-                    NavigationLink {
-                        ProductLinkPicker(products: allProducts, selection: $linkedProductIDs)
-                    } label: {
-                        LabeledContent("Linked products", value: linkedProductIDs.isEmpty ? "None" : "\(linkedProductIDs.count)")
-                    }
-                } header: {
-                    Text("Products")
-                } footer: {
-                    Text("One receipt can cover several products.")
+                switch type {
+                case .transfer: transferSections
+                case .parking: parkingSection
+                case .grocery, .purchase: purchaseSection
                 }
 
                 Section {
                     TextField("Tags", text: $tagsText)
                         .textInputAutocapitalization(.never)
-                    TextField("Notes", text: $notes, axis: .vertical).lineLimit(3...8)
+                    TextField(type == .transfer ? "Notes (what it was for)" : "Notes", text: $notes, axis: .vertical)
+                        .lineLimit(3...8)
                 } footer: {
                     Text("Separate tags with commas.")
                 }
@@ -125,6 +93,72 @@ struct ReceiptEditorView: View {
                 if isNew { await readDocument() }
             }
             .interactiveDismissDisabled(isNew)
+        }
+    }
+
+    // MARK: - Type sections
+
+    @ViewBuilder
+    private var transferSections: some View {
+        Section("Transfer") {
+            Picker("Purpose", selection: $purpose) {
+                ForEach(TransferPurpose.allCases) { Label($0.title, systemImage: $0.symbolName).tag($0) }
+            }
+            TextField(purpose == .loan ? "Lent to" : "Paid to", text: $beneficiary)
+            amountRow(label: "Amount")
+            OptionalDatePicker(title: "Transfer Date", date: $purchaseDate)
+            if purpose == .loan {
+                Toggle("Repaid", isOn: $isRepaid)
+                    .onChange(of: isRepaid) { _, repaid in
+                        repaidDate = repaid ? (repaidDate ?? .now) : nil
+                    }
+                if isRepaid {
+                    OptionalDatePicker(title: "Repaid On", date: $repaidDate)
+                }
+            }
+        }
+        Section("Bank Details") {
+            TextField("Bank / wallet", text: $bank)
+            TextField("Account last 4 digits", text: $accountHint)
+                .keyboardType(.numberPad)
+                .onChange(of: accountHint) { _, value in
+                    let digits = String(value.filter(\.isNumber).suffix(4))
+                    if digits != value { accountHint = digits }
+                }
+            TextField("Transfer reference", text: $reference)
+                .autocorrectionDisabled()
+        }
+    }
+
+    private var parkingSection: some View {
+        Section("Parking") {
+            TextField("Location / operator", text: $merchant)
+            amountRow(label: "Fee")
+            OptionalDatePicker(title: "Date", date: $purchaseDate)
+            TextField("Plate number", text: $plate)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+            TextField("Ticket number", text: $reference)
+                .autocorrectionDisabled()
+            TextField("VAT", text: $taxText).keyboardType(.decimalPad)
+        }
+    }
+
+    private var purchaseSection: some View {
+        Section(type == .grocery ? "Grocery" : "Details") {
+            TextField("Store", text: $merchant)
+            amountRow(label: "Total")
+            OptionalDatePicker(title: "Date", date: $purchaseDate)
+            TextField("VAT", text: $taxText).keyboardType(.decimalPad)
+            TextField("Receipt / invoice number", text: $reference)
+                .autocorrectionDisabled()
+        }
+    }
+
+    private func amountRow(label: String) -> some View {
+        HStack {
+            TextField(label, text: $amountText).keyboardType(.decimalPad)
+            CurrencyPicker(code: $currency).fixedSize()
         }
     }
 
@@ -177,6 +211,8 @@ struct ReceiptEditorView: View {
         }
     }
 
+    // MARK: - Load / OCR / Save
+
     private func load() {
         guard !loaded else { return }
         loaded = true
@@ -186,6 +222,10 @@ struct ReceiptEditorView: View {
         beneficiary = receipt.beneficiary
         bank = receipt.bank
         accountHint = receipt.accountHint
+        purpose = receipt.purpose ?? .other
+        isRepaid = receipt.isRepaid
+        repaidDate = receipt.repaidDate
+        plate = receipt.plate
         purchaseDate = receipt.purchaseDate
         amountText = Money.text(receipt.amount)
         taxText = Money.text(receipt.tax)
@@ -194,7 +234,6 @@ struct ReceiptEditorView: View {
         tagsText = receipt.tags.joined(separator: ", ")
         notes = receipt.notes
         ocrText = receipt.ocrText
-        linkedProductIDs = Set((receipt.products ?? []).map(\.id))
     }
 
     /// Runs on-device OCR and fills only the fields the user hasn't filled.
@@ -225,10 +264,12 @@ struct ReceiptEditorView: View {
 
         let untouched = merchant.isEmpty && beneficiary.isEmpty && amountText.isEmpty
         if untouched { type = parsed.type }
-        if merchant.isEmpty, parsed.type == .purchase, let value = parsed.merchant { merchant = value }
+        if merchant.isEmpty, parsed.type != .transfer, let value = parsed.merchant { merchant = value }
         if beneficiary.isEmpty, let value = parsed.beneficiary { beneficiary = value }
         if bank.isEmpty, let value = parsed.bank { bank = value }
         if accountHint.isEmpty, let value = parsed.accountHint { accountHint = value }
+        if untouched, let value = parsed.purpose { purpose = value }
+        if plate.isEmpty, let value = parsed.plate { plate = value }
         if let value = parsed.date, purchaseDate == nil || purchaseDate == Self.initialDate { purchaseDate = value }
         if amountText.isEmpty, let value = parsed.total { amountText = Money.text(value) }
         if taxText.isEmpty, let value = parsed.tax { taxText = Money.text(value) }
@@ -254,19 +295,27 @@ struct ReceiptEditorView: View {
         }
 
         receipt.type = type
+        // Clear fields that don't belong to the chosen type.
         if type == .transfer {
             receipt.beneficiary = beneficiary.trimmed
+            receipt.merchant = beneficiary.trimmed
             receipt.bank = bank.trimmed
             receipt.accountHint = accountHint
-            receipt.merchant = beneficiary.trimmed
+            receipt.purpose = purpose
+            receipt.isRepaid = purpose == .loan && isRepaid
+            receipt.repaidDate = receipt.isRepaid ? repaidDate : nil
             receipt.tax = nil
         } else {
             receipt.merchant = merchant.trimmed
             receipt.beneficiary = ""
             receipt.bank = ""
             receipt.accountHint = ""
+            receipt.purpose = nil
+            receipt.isRepaid = false
+            receipt.repaidDate = nil
             receipt.tax = Money.parse(taxText)
         }
+        receipt.plate = type == .parking ? plate.trimmed : ""
         receipt.purchaseDate = purchaseDate
         receipt.amount = Money.parse(amountText)
         receipt.currency = currency
@@ -276,56 +325,12 @@ struct ReceiptEditorView: View {
         receipt.ocrText = ocrText
         receipt.updatedAt = .now
 
-        for product in allProducts {
-            let shouldLink = linkedProductIDs.contains(product.id)
-            if shouldLink, product.receipt !== receipt {
-                product.receipt = receipt
-                if product.merchant.isEmpty { product.merchant = receipt.merchant }
-                if product.purchaseDate == nil { product.purchaseDate = receipt.purchaseDate }
-            } else if !shouldLink, product.receipt === receipt {
-                product.receipt = nil
-            }
-        }
-
         do {
             try context.save()
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-}
-
-private struct ProductLinkPicker: View {
-    let products: [Product]
-    @Binding var selection: Set<UUID>
-
-    var body: some View {
-        List {
-            if products.isEmpty {
-                ContentUnavailableView("No Products", systemImage: "shippingbox",
-                                       description: Text("Add products in the Products tab, then link them here."))
-            }
-            ForEach(products) { product in
-                Button {
-                    if selection.contains(product.id) { selection.remove(product.id) } else { selection.insert(product.id) }
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(product.name).foregroundStyle(.primary)
-                            if let other = product.receipt?.merchant, !other.isEmpty, !selection.contains(product.id) {
-                                Text("Linked to \(other)").font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        Spacer()
-                        if selection.contains(product.id) {
-                            Image(systemName: "checkmark").foregroundStyle(.tint)
-                        }
-                    }
-                }
-            }
-        }
-        .navigationTitle("Link Products")
     }
 }
 
