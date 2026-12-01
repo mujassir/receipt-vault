@@ -2,19 +2,35 @@ import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage(Currencies.defaultKey) private var defaultCurrency = Currencies.defaultCode
+    @AppStorage(Currencies.defaultKey) private var primaryCurrency = Currencies.defaultCode
+    @AppStorage(Currencies.secondaryKey) private var secondaryStored = ""
     @Query private var receipts: [Receipt]
     @Query private var products: [Product]
+
+    private var secondary: [String] { Currencies.decodeSecondary(secondaryStored) }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    CurrencyPicker(code: $defaultCurrency)
+                    NavigationLink {
+                        PrimaryCurrencyView(primary: $primaryCurrency, secondaryStored: $secondaryStored)
+                    } label: {
+                        LabeledContent("Primary currency", value: primaryCurrency)
+                    }
+                    NavigationLink {
+                        CurrencySearchList(selection: secondary, limit: Currencies.maxSecondary,
+                                           excluded: [primaryCurrency]) { codes in
+                            secondaryStored = Currencies.encodeSecondary(codes)
+                        }
+                        .navigationTitle("Secondary Currencies")
+                    } label: {
+                        LabeledContent("Secondary currencies", value: secondary.isEmpty ? "None" : secondary.joined(separator: ", "))
+                    }
                 } header: {
-                    Text("General")
+                    Text("Currencies")
                 } footer: {
-                    Text("Used for new receipts and products.")
+                    Text("New receipts and products use the primary currency. Secondary currencies (up to \(Currencies.maxSecondary)) appear first when choosing a currency.")
                 }
 
                 Section("Organize") {
@@ -43,6 +59,23 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
         }
+    }
+}
+
+private struct PrimaryCurrencyView: View {
+    @Binding var primary: String
+    @Binding var secondaryStored: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        CurrencySearchList(selection: [primary], limit: 1, excluded: []) { picked in
+            guard let code = picked.first else { return }
+            primary = code
+            // A currency can't be both primary and secondary.
+            secondaryStored = Currencies.encodeSecondary(Currencies.decodeSecondary(secondaryStored).filter { $0 != code })
+            dismiss()
+        }
+        .navigationTitle("Primary Currency")
     }
 }
 

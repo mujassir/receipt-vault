@@ -51,7 +51,8 @@ Phase 1 UI text is in English only. Keep all strings in localization files so Ar
 - Full backup and restore of the metadata and all files, using a versioned format.
 
 ### Settings & security
-- Currency, date format, categories, backup/restore, About.
+- Currencies: one primary currency (default for new records) and up to 3 secondary currencies, both chosen from a searchable list of all ISO currencies. Currency pickers show primary and secondary first, plus "Other Currency…" with search.
+- Date format, categories, backup/restore, About.
 - Optional Face ID / Touch ID lock with a timeout.
 - Use iOS file protection on stored files. Never write receipt contents to logs. No ad or tracking SDKs.
 
