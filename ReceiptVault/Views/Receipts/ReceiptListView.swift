@@ -92,7 +92,8 @@ struct ReceiptListView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 chip(.all, symbol: "tray.full")
-                ForEach(ReceiptType.allCases) { chip(.type($0), symbol: $0.symbolName) }
+                // Grocery receipts show under All; no dedicated chip.
+                ForEach(ReceiptType.allCases.filter { $0 != .grocery }) { chip(.type($0), symbol: $0.symbolName) }
                 if !outstandingLoans.isEmpty { chip(.loansOwed, symbol: "person.2") }
             }
             .padding(.horizontal, 16)

@@ -40,7 +40,7 @@ Phase 1 UI text is in English only. Keep all strings in localization files so Ar
 - Fields: store, total, currency, date, VAT, receipt number, notes.
 
 ### List, search, viewing
-- Filter chips: All, Transfer, Grocery, Parking, Other, Loans Owed.
+- Filter chips: All, Transfer, Parking, Other, Loans Owed (grocery receipts appear under All).
 - Search across name, bank, reference, plate, notes, tags and OCR text. Works offline.
 - View with zoom, share, edit, and delete (deleting also removes the file).
 
