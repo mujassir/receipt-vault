@@ -1,0 +1,41 @@
+name: ReceiptVault
+options:
+  bundleIdPrefix: com.mujassir
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: KMW97A6XG2
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ReceiptVault:
+    type: application
+    platform: iOS
+    sources:
+      - ReceiptVault
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mujassir.receiptvault
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    entitlements:
+      path: ReceiptVault/ReceiptVault.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mujassir.receiptvault
+    info:
+      path: ReceiptVault/Info.plist
+      properties:
+        CFBundleDisplayName: Receipt Vault
+        CFBundleDevelopmentRegion: en
+        AppGroupIdentifier: group.com.mujassir.receiptvault
+        NSCameraUsageDescription: Receipt Vault uses the camera to scan your receipts.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
