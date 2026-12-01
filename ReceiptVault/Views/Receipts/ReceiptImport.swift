@@ -10,6 +10,8 @@ struct PendingDocument: Identifiable {
     let data: Data
     let kind: DocumentKind
     let fileExtension: String
+    /// Set when the document came from the Share Extension inbox; the file is removed once handled.
+    var inboxURL: URL? = nil
 
     /// One scanned page is stored as a JPEG; several pages become one PDF.
     static func fromScan(_ pages: [UIImage]) -> PendingDocument? {

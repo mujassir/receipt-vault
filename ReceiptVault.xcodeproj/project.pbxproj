@@ -7,16 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09E544BDE1468DD028BDEA0A /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE8043700886D6534A49CDF /* AppGroup.swift */; };
 		15B98D366237D5BCB3AFA038 /* DocumentViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14818E322102A77984E7B57 /* DocumentViewer.swift */; };
 		22C070AC31B2D0FA21AA59E0 /* ReceiptEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7A9C41FB1E722EAC10FB7F /* ReceiptEditorView.swift */; };
+		313A94CECA3C76B8B4E41313 /* ReceiptReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03304ECA7F11E1F70AB07D2B /* ReceiptReader.swift */; };
 		34FE13527882465205E0CE82 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F403C28A7F6CB2C6F2FCD5 /* Models.swift */; };
 		3EE1C57B964116C10873D810 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9005346BCD86E2035A932D22 /* Persistence.swift */; };
+		42D87AE22F69B4666EC5CB35 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73106664F59CE0EA18855255 /* FileStore.swift */; };
 		5F1CC00DDB216AA63688DE8D /* ReceiptListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD880F2D75C784FCDCDB942 /* ReceiptListView.swift */; };
 		7F53B30D2DD5199B8A84FC26 /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50077E96EE9CCE646D957F2C /* ProductDetailView.swift */; };
 		850068A5D51FE92E5D227CDF /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F779D47B766931A9C37D59 /* Formatting.swift */; };
 		8759FD020FA4070637658FDB /* CurrencyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943235FC4EA9A0B4D8B8F0A5 /* CurrencyPicker.swift */; };
 		A86F3157BBA22C66D8A245D4 /* ReceiptDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED41D4AB55F41408132E5F4E /* ReceiptDetailView.swift */; };
 		AE30C95456BBA8CBF5FB4705 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021C72D47C3576A0A1400E5 /* SettingsView.swift */; };
+		AEB9834B6AEDFE88579F6502 /* ReceiptVaultShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BE369F98C4AA85F1FCBB63EF /* ProductListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3864820C483EDED167BA3F41 /* ProductListView.swift */; };
 		C2A4256E941A947F45F544E3 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73106664F59CE0EA18855255 /* FileStore.swift */; };
 		C9E3BD941B2584EF9BA30EFA /* ProductEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DC32F31E88E68CEB45F690 /* ProductEditorView.swift */; };
@@ -24,12 +28,42 @@
 		CFA0ABC6FDB3399F09F1162D /* Thumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F506516816C4591D909D567D /* Thumbnails.swift */; };
 		D7569C54FFDDB410C8287832 /* ReceiptImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F126393D314D9138E85BD79 /* ReceiptImport.swift */; };
 		DC9F62BDC328AAD8F0EF45FF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4E14D4F5E82FE995DC8CAA65 /* Assets.xcassets */; };
+		E2B2FA7664E7BA58FFD75067 /* ReceiptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4ECE56641AC3D39F99D077 /* ReceiptParser.swift */; };
+		EDBC28C1B8777EBD33F3B69D /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD2F19A64DF4C1F338ABA4A /* ShareViewController.swift */; };
 		F5910914E24EE3DDFAA29513 /* ReceiptVaultApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D641B1F69B92F53FE251AD6 /* ReceiptVaultApp.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		27E320C5943A9B54A5915843 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3242E86D5829BB5622DA3B84 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 912B0776685C0CCEB555336E;
+			remoteInfo = ReceiptVaultShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EBFFC39999276D1C674D845C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AEB9834B6AEDFE88579F6502 /* ReceiptVaultShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		02DC32F31E88E68CEB45F690 /* ProductEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductEditorView.swift; sourceTree = "<group>"; };
+		02DD5D1CC83055C4E5324F90 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		03304ECA7F11E1F70AB07D2B /* ReceiptReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptReader.swift; sourceTree = "<group>"; };
+		0AD2F19A64DF4C1F338ABA4A /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		1A7A9C41FB1E722EAC10FB7F /* ReceiptEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptEditorView.swift; sourceTree = "<group>"; };
+		27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ReceiptVaultShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3574448459825C316DD2D166 /* ReceiptVault.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReceiptVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3864820C483EDED167BA3F41 /* ProductListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductListView.swift; sourceTree = "<group>"; };
 		4E14D4F5E82FE995DC8CAA65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -45,7 +79,9 @@
 		C14818E322102A77984E7B57 /* DocumentViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentViewer.swift; sourceTree = "<group>"; };
 		C1859798172C280AC41D2CDF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D1AA88EA9A576C95207E9BA2 /* ReceiptVault.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ReceiptVault.entitlements; sourceTree = "<group>"; };
+		E9A2055265F854DC09B53D93 /* ReceiptVaultShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ReceiptVaultShare.entitlements; sourceTree = "<group>"; };
 		EBD880F2D75C784FCDCDB942 /* ReceiptListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptListView.swift; sourceTree = "<group>"; };
+		EC4ECE56641AC3D39F99D077 /* ReceiptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptParser.swift; sourceTree = "<group>"; };
 		ED41D4AB55F41408132E5F4E /* ReceiptDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptDetailView.swift; sourceTree = "<group>"; };
 		F506516816C4591D909D567D /* Thumbnails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Thumbnails.swift; sourceTree = "<group>"; };
 		FBE8043700886D6534A49CDF /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
@@ -60,6 +96,7 @@
 				D1AA88EA9A576C95207E9BA2 /* ReceiptVault.entitlements */,
 				545183937308D99275345AF2 /* App */,
 				F9171D53772702BC4B444137 /* Models */,
+				B12035924806B40ACB25689B /* OCR */,
 				F4E3721B06CF9C9E7431396A /* Storage */,
 				83E39BB009676231DAC6178E /* Views */,
 			);
@@ -70,6 +107,7 @@
 			isa = PBXGroup;
 			children = (
 				3574448459825C316DD2D166 /* ReceiptVault.app */,
+				27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -122,6 +160,16 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		9E0F12B65EE2F6DF2B46CEA6 /* ReceiptVaultShare */ = {
+			isa = PBXGroup;
+			children = (
+				02DD5D1CC83055C4E5324F90 /* Info.plist */,
+				E9A2055265F854DC09B53D93 /* ReceiptVaultShare.entitlements */,
+				0AD2F19A64DF4C1F338ABA4A /* ShareViewController.swift */,
+			);
+			path = ReceiptVaultShare;
+			sourceTree = "<group>";
+		};
 		AAEDDFFC64C0DA6E8D4EFDEB /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -130,6 +178,15 @@
 				3864820C483EDED167BA3F41 /* ProductListView.swift */,
 			);
 			path = Products;
+			sourceTree = "<group>";
+		};
+		B12035924806B40ACB25689B /* OCR */ = {
+			isa = PBXGroup;
+			children = (
+				EC4ECE56641AC3D39F99D077 /* ReceiptParser.swift */,
+				03304ECA7F11E1F70AB07D2B /* ReceiptReader.swift */,
+			);
+			path = OCR;
 			sourceTree = "<group>";
 		};
 		F4E3721B06CF9C9E7431396A /* Storage */ = {
@@ -146,6 +203,7 @@
 			isa = PBXGroup;
 			children = (
 				09F72DDC73076A987078D0D2 /* ReceiptVault */,
+				9E0F12B65EE2F6DF2B46CEA6 /* ReceiptVaultShare */,
 				0F873C48720BC3475BE0AD57 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -168,10 +226,12 @@
 			buildPhases = (
 				244E965A0AAF717DA723B701 /* Sources */,
 				B67893F7F61029B3CAF2E403 /* Resources */,
+				EBFFC39999276D1C674D845C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B4F168A25AC5EDB69EAC9B33 /* PBXTargetDependency */,
 			);
 			name = ReceiptVault;
 			packageProductDependencies = (
@@ -179,6 +239,23 @@
 			productName = ReceiptVault;
 			productReference = 3574448459825C316DD2D166 /* ReceiptVault.app */;
 			productType = "com.apple.product-type.application";
+		};
+		912B0776685C0CCEB555336E /* ReceiptVaultShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 59212A3B5A45AD1B5BF24D33 /* Build configuration list for PBXNativeTarget "ReceiptVaultShare" */;
+			buildPhases = (
+				E12A9B7A85B062B0F786C8FC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReceiptVaultShare;
+			packageProductDependencies = (
+			);
+			productName = ReceiptVaultShare;
+			productReference = 27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -190,6 +267,10 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					2388413BB99D34CE8B69A417 = {
+						DevelopmentTeam = KMW97A6XG2;
+						ProvisioningStyle = Automatic;
+					};
+					912B0776685C0CCEB555336E = {
 						DevelopmentTeam = KMW97A6XG2;
 						ProvisioningStyle = Automatic;
 					};
@@ -210,6 +291,7 @@
 			projectRoot = "";
 			targets = (
 				2388413BB99D34CE8B69A417 /* ReceiptVault */,
+				912B0776685C0CCEB555336E /* ReceiptVaultShare */,
 			);
 		};
 /* End PBXProject section */
@@ -244,13 +326,33 @@
 				22C070AC31B2D0FA21AA59E0 /* ReceiptEditorView.swift in Sources */,
 				D7569C54FFDDB410C8287832 /* ReceiptImport.swift in Sources */,
 				5F1CC00DDB216AA63688DE8D /* ReceiptListView.swift in Sources */,
+				E2B2FA7664E7BA58FFD75067 /* ReceiptParser.swift in Sources */,
+				313A94CECA3C76B8B4E41313 /* ReceiptReader.swift in Sources */,
 				F5910914E24EE3DDFAA29513 /* ReceiptVaultApp.swift in Sources */,
 				AE30C95456BBA8CBF5FB4705 /* SettingsView.swift in Sources */,
 				CFA0ABC6FDB3399F09F1162D /* Thumbnails.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E12A9B7A85B062B0F786C8FC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09E544BDE1468DD028BDEA0A /* AppGroup.swift in Sources */,
+				42D87AE22F69B4666EC5CB35 /* FileStore.swift in Sources */,
+				EDBC28C1B8777EBD33F3B69D /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B4F168A25AC5EDB69EAC9B33 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 912B0776685C0CCEB555336E /* ReceiptVaultShare */;
+			targetProxy = 27E320C5943A9B54A5915843 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		26C66B82B1716F20FBC91A54 /* Debug */ = {
@@ -319,6 +421,22 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		38C93824988A0D180EAD943B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ReceiptVaultShare/ReceiptVaultShare.entitlements;
+				INFOPLIST_FILE = ReceiptVaultShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mujassir.receiptvault.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
 		};
 		4198838E9D22A2AE865B99DD /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -416,9 +534,34 @@
 			};
 			name = Release;
 		};
+		FCD5579A1DF57EA3533F2D31 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ReceiptVaultShare/ReceiptVaultShare.entitlements;
+				INFOPLIST_FILE = ReceiptVaultShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mujassir.receiptvault.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		59212A3B5A45AD1B5BF24D33 /* Build configuration list for PBXNativeTarget "ReceiptVaultShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCD5579A1DF57EA3533F2D31 /* Debug */,
+				38C93824988A0D180EAD943B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		789E2E2CC620AA2F150C2DD7 /* Build configuration list for PBXProject "ReceiptVault" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -17,6 +17,8 @@ targets:
     platform: iOS
     sources:
       - ReceiptVault
+    dependencies:
+      - target: ReceiptVaultShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mujassir.receiptvault
@@ -39,3 +41,32 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+  ReceiptVaultShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ReceiptVaultShare
+      - path: ReceiptVault/Storage/AppGroup.swift
+      - path: ReceiptVault/Storage/FileStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mujassir.receiptvault.share
+        TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: ReceiptVaultShare/ReceiptVaultShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mujassir.receiptvault
+    info:
+      path: ReceiptVaultShare/Info.plist
+      properties:
+        CFBundleDisplayName: Receipt Vault
+        AppGroupIdentifier: group.com.mujassir.receiptvault
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: >-
+              SUBQUERY (extensionItems, $extensionItem, SUBQUERY ($extensionItem.attachments, $attachment,
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image" ||
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.pdf").@count > 0).@count > 0

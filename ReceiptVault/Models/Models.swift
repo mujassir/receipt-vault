@@ -5,6 +5,14 @@ enum DocumentKind: String, Codable {
     case image, pdf
 }
 
+/// A store/till receipt, or a bank or wallet transfer confirmation (e.g. a banking-app screenshot).
+enum ReceiptType: String, Codable, CaseIterable, Identifiable {
+    case purchase, transfer
+    var id: String { rawValue }
+    var title: String { self == .purchase ? "Purchase" : "Bank transfer" }
+    var symbolName: String { self == .purchase ? "doc.text" : "arrow.left.arrow.right" }
+}
+
 @Model
 final class Category {
     var id: UUID = UUID()
@@ -59,6 +67,13 @@ final class Receipt {
     var tags: [String] = []
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
+    var typeRaw: String = ReceiptType.purchase.rawValue
+    /// Transfer receipts: who was paid. `merchant` mirrors it so lists and search treat both types alike.
+    var beneficiary: String = ""
+    /// Transfer receipts: the bank or wallet used (e.g. Al Rajhi, STC Pay).
+    var bank: String = ""
+    /// Transfer receipts: last 4 digits of the IBAN/account only — never the full number.
+    var accountHint: String = ""
     @Relationship(deleteRule: .nullify, inverse: \Product.receipt)
     var products: [Product]? = []
 
@@ -70,7 +85,15 @@ final class Receipt {
 
     var documentKind: DocumentKind { DocumentKind(rawValue: documentKindRaw) ?? .image }
 
-    var displayTitle: String { merchant.isEmpty ? "Untitled receipt" : merchant }
+    var type: ReceiptType {
+        get { ReceiptType(rawValue: typeRaw) ?? .purchase }
+        set { typeRaw = newValue.rawValue }
+    }
+
+    var displayTitle: String {
+        if !merchant.isEmpty { return merchant }
+        return type == .transfer ? "Untitled transfer" : "Untitled receipt"
+    }
 }
 
 @Model

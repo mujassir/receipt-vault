@@ -14,17 +14,29 @@ struct ReceiptEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Product.name) private var allProducts: [Product]
 
+    @State private var type: ReceiptType = .purchase
     @State private var merchant = ""
-    @State private var purchaseDate: Date? = .now
+    @State private var beneficiary = ""
+    @State private var bank = ""
+    @State private var accountHint = ""
+    @State private var purchaseDate: Date? = Self.initialDate
     @State private var amountText = ""
     @State private var taxText = ""
     @State private var currency = Currencies.defaultCode
     @State private var reference = ""
     @State private var tagsText = ""
     @State private var notes = ""
+    @State private var ocrText = ""
     @State private var linkedProductIDs: Set<UUID> = []
     @State private var errorMessage: String?
     @State private var loaded = false
+    @State private var scanState: ScanState = .idle
+
+    private static let initialDate = Calendar.current.startOfDay(for: .now)
+
+    enum ScanState: Equatable {
+        case idle, reading, filled, nothingFound
+    }
 
     var body: some View {
         NavigationStack {
@@ -35,15 +47,41 @@ struct ReceiptEditorView: View {
                         .listRowInsets(EdgeInsets())
                 }
 
+                scanStatusSection
+
+                Section {
+                    Picker("Type", selection: $type) {
+                        ForEach(ReceiptType.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                if type == .transfer {
+                    Section("Transfer") {
+                        TextField("Beneficiary (paid to)", text: $beneficiary)
+                        TextField("Bank / wallet", text: $bank)
+                        TextField("Account last 4 digits", text: $accountHint)
+                            .keyboardType(.numberPad)
+                            .onChange(of: accountHint) { _, value in
+                                let digits = String(value.filter(\.isNumber).suffix(4))
+                                if digits != value { accountHint = digits }
+                            }
+                    }
+                }
+
                 Section("Details") {
-                    TextField("Merchant", text: $merchant)
-                    OptionalDatePicker(title: "Purchase Date", date: $purchaseDate)
+                    if type == .purchase {
+                        TextField("Merchant", text: $merchant)
+                    }
+                    OptionalDatePicker(title: type == .transfer ? "Transfer Date" : "Purchase Date", date: $purchaseDate)
                     HStack {
-                        TextField("Total", text: $amountText).keyboardType(.decimalPad)
+                        TextField(type == .transfer ? "Amount" : "Total", text: $amountText).keyboardType(.decimalPad)
                         CurrencyPicker(code: $currency).labelsHidden().fixedSize()
                     }
-                    TextField("Tax", text: $taxText).keyboardType(.decimalPad)
-                    TextField("Transaction reference", text: $reference)
+                    if type == .purchase {
+                        TextField("Tax", text: $taxText).keyboardType(.decimalPad)
+                    }
+                    TextField(type == .transfer ? "Transfer reference" : "Transaction reference", text: $reference)
                         .autocorrectionDisabled()
                 }
 
@@ -83,8 +121,39 @@ struct ReceiptEditorView: View {
                 Text(errorMessage ?? "")
             }
             .onAppear(perform: load)
+            .task {
+                if isNew { await readDocument() }
+            }
             .interactiveDismissDisabled(isNew)
         }
+    }
+
+    @ViewBuilder
+    private var scanStatusSection: some View {
+        Section {
+            switch scanState {
+            case .reading:
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Reading receipt…").foregroundStyle(.secondary)
+                }
+            case .filled:
+                Label("Filled in from the document. Please check the values.", systemImage: "text.viewfinder")
+                    .foregroundStyle(.secondary)
+            case .nothingFound:
+                Label("Couldn't read details from this document. Fill them in below.", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.secondary)
+            case .idle:
+                if !isNew {
+                    Button {
+                        Task { await readDocument() }
+                    } label: {
+                        Label("Read Details from Document", systemImage: "text.viewfinder")
+                    }
+                }
+            }
+        }
+        .font(.subheadline)
     }
 
     private var isNew: Bool {
@@ -112,7 +181,11 @@ struct ReceiptEditorView: View {
         guard !loaded else { return }
         loaded = true
         guard case .edit(let receipt) = mode else { return }
+        type = receipt.type
         merchant = receipt.merchant
+        beneficiary = receipt.beneficiary
+        bank = receipt.bank
+        accountHint = receipt.accountHint
         purchaseDate = receipt.purchaseDate
         amountText = Money.text(receipt.amount)
         taxText = Money.text(receipt.tax)
@@ -120,7 +193,48 @@ struct ReceiptEditorView: View {
         reference = receipt.reference
         tagsText = receipt.tags.joined(separator: ", ")
         notes = receipt.notes
+        ocrText = receipt.ocrText
         linkedProductIDs = Set((receipt.products ?? []).map(\.id))
+    }
+
+    /// Runs on-device OCR and fills only the fields the user hasn't filled.
+    private func readDocument() async {
+        let data: Data
+        let kind: DocumentKind
+        switch mode {
+        case .new(let document):
+            data = document.data
+            kind = document.kind
+        case .edit(let receipt):
+            guard let fileData = try? Data(contentsOf: FileStore.shared.url(for: receipt.documentPath)) else {
+                scanState = .nothingFound
+                return
+            }
+            data = fileData
+            kind = receipt.documentKind
+        }
+
+        scanState = .reading
+        let output = await ReceiptReader.read(data: data, kind: kind)
+        ocrText = output.text
+        let parsed = output.parsed
+        guard !parsed.isEmpty else {
+            scanState = .nothingFound
+            return
+        }
+
+        let untouched = merchant.isEmpty && beneficiary.isEmpty && amountText.isEmpty
+        if untouched { type = parsed.type }
+        if merchant.isEmpty, parsed.type == .purchase, let value = parsed.merchant { merchant = value }
+        if beneficiary.isEmpty, let value = parsed.beneficiary { beneficiary = value }
+        if bank.isEmpty, let value = parsed.bank { bank = value }
+        if accountHint.isEmpty, let value = parsed.accountHint { accountHint = value }
+        if let value = parsed.date, purchaseDate == nil || purchaseDate == Self.initialDate { purchaseDate = value }
+        if amountText.isEmpty, let value = parsed.total { amountText = Money.text(value) }
+        if taxText.isEmpty, let value = parsed.tax { taxText = Money.text(value) }
+        if let value = parsed.currency, untouched { currency = value }
+        if reference.isEmpty, let value = parsed.reference { reference = value }
+        scanState = .filled
     }
 
     private func save() {
@@ -139,14 +253,27 @@ struct ReceiptEditorView: View {
             receipt = existing
         }
 
-        receipt.merchant = merchant.trimmed
+        receipt.type = type
+        if type == .transfer {
+            receipt.beneficiary = beneficiary.trimmed
+            receipt.bank = bank.trimmed
+            receipt.accountHint = accountHint
+            receipt.merchant = beneficiary.trimmed
+            receipt.tax = nil
+        } else {
+            receipt.merchant = merchant.trimmed
+            receipt.beneficiary = ""
+            receipt.bank = ""
+            receipt.accountHint = ""
+            receipt.tax = Money.parse(taxText)
+        }
         receipt.purchaseDate = purchaseDate
         receipt.amount = Money.parse(amountText)
-        receipt.tax = Money.parse(taxText)
         receipt.currency = currency
         receipt.reference = reference.trimmed
         receipt.tags = tagsText.split(separator: ",").map { String($0).trimmed }.filter { !$0.isEmpty }
         receipt.notes = notes.trimmed
+        receipt.ocrText = ocrText
         receipt.updatedAt = .now
 
         for product in allProducts {
@@ -205,15 +332,13 @@ private struct ProductLinkPicker: View {
 private struct PDFDataPreview: UIViewRepresentable {
     let data: Data
 
-    func makeUIView(context: Context) -> PDFKitView { PDFKitView(data: data) }
-    func updateUIView(_ view: PDFKitView, context: Context) {}
-}
-
-final class PDFKitView: PDFView {
-    convenience init(data: Data) {
-        self.init(frame: .zero)
-        autoScales = true
-        backgroundColor = .secondarySystemBackground
-        document = PDFDocument(data: data)
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        view.backgroundColor = .secondarySystemBackground
+        view.document = PDFDocument(data: data)
+        return view
     }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
 }

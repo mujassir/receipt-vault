@@ -65,7 +65,7 @@ struct ReceiptListView: View {
         let query = searchText.trimmed
         guard !query.isEmpty else { return receipts }
         return receipts.filter { receipt in
-            ([receipt.merchant, receipt.reference, receipt.notes] + receipt.tags
+            ([receipt.merchant, receipt.reference, receipt.notes, receipt.bank, receipt.ocrText] + receipt.tags
                 + (receipt.products ?? []).map(\.name))
                 .contains { $0.localizedCaseInsensitiveContains(query) }
         }
@@ -81,8 +81,13 @@ struct ReceiptRow: View {
                           placeholderSymbol: receipt.documentKind == .pdf ? "doc.richtext" : "doc")
             VStack(alignment: .leading, spacing: 2) {
                 Text(receipt.displayTitle).font(.body.weight(.medium)).lineLimit(1)
-                Text(receipt.purchaseDate?.formatted(date: .abbreviated, time: .omitted) ?? "No date")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if receipt.type == .transfer {
+                        Image(systemName: receipt.type.symbolName).accessibilityLabel("Bank transfer")
+                    }
+                    Text(receipt.purchaseDate?.formatted(date: .abbreviated, time: .omitted) ?? "No date")
+                }
+                .font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {

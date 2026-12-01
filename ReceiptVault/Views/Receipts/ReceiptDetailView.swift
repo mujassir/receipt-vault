@@ -25,9 +25,16 @@ struct ReceiptDetailView: View {
             }
 
             Section("Details") {
-                LabeledRow("Merchant", receipt.merchant)
+                LabeledContent("Type") { Label(receipt.type.title, systemImage: receipt.type.symbolName) }
+                if receipt.type == .transfer {
+                    LabeledRow("Beneficiary", receipt.beneficiary)
+                    LabeledRow("Bank / wallet", receipt.bank)
+                    LabeledRow("Account", receipt.accountHint.isEmpty ? "" : "•••• \(receipt.accountHint)")
+                } else {
+                    LabeledRow("Merchant", receipt.merchant)
+                }
                 LabeledRow("Date", receipt.purchaseDate?.formatted(date: .abbreviated, time: .omitted) ?? "")
-                LabeledRow("Total", Money.format(receipt.amount, receipt.currency) ?? "")
+                LabeledRow(receipt.type == .transfer ? "Amount" : "Total", Money.format(receipt.amount, receipt.currency) ?? "")
                 LabeledRow("Tax", Money.format(receipt.tax, receipt.currency) ?? "")
                 LabeledRow("Reference", receipt.reference)
                 LabeledRow("Added", receipt.createdAt.formatted(date: .abbreviated, time: .shortened))

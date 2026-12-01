@@ -12,9 +12,11 @@ Phase 1 UI text is in English only. Keep all strings in localization files so Ar
 ## Features
 
 ### Receipts
+- Two receipt types: **Purchase** (store/till receipt or invoice) and **Bank transfer** (a bank or wallet transfer confirmation, usually a screenshot from Al Rajhi, SNB, STC Pay, etc.).
 - Add a receipt from the camera, Photos, Files, or the Share Sheet (images and PDFs).
 - Crop, correct perspective and enhance images where practical.
-- Run OCR with Vision and suggest merchant, date, total, currency, tax and reference. The user reviews and corrects the values. Always keep the original file.
+- Run OCR on-device with Vision (English and Arabic text, Arabic digits) and suggest type, merchant, date, total, currency, tax and reference. For transfers it also suggests beneficiary, bank/wallet and the account's last 4 digits. OCR only fills empty fields; the user reviews and corrects every value. Always keep the original file and the recognized text (used for search).
+- Transfer fields: beneficiary, bank/wallet, account last 4 digits (never the full IBAN), transfer reference.
 - Notes, tags, a duplicate warning, sorting and filtering.
 - One receipt can link to many products.
 - View, zoom, edit, share, export and delete receipts.
@@ -80,13 +82,13 @@ All data goes in the App Group container (`containerURL(forSecurityApplicationGr
 ```
 
 - Store paths relative to the container. Never store absolute paths or file contents in the database.
-- The Share Extension writes only to `Inbox/`. The main app imports from there when it launches or comes to the foreground, so the two processes never write the database at the same time.
+- The Share Extension (`com.mujassir.receiptvault.share`) accepts images and PDFs and writes only to `Inbox/`. The main app opens each inbox file in the review screen (with OCR) when it launches or comes to the foreground, then removes it, so the two processes never write the database at the same time.
 
 ## Data model
 
 | Entity | Fields |
 |---|---|
-| Receipt | id, merchant, purchaseDate, amount, currency, tax, reference, documentPath, ocrText, notes, tags, createdAt, updatedAt |
+| Receipt | id, type (purchase/transfer), merchant, purchaseDate, amount, currency, tax, reference, beneficiary, bank, accountHint, documentPath, ocrText, notes, tags, createdAt, updatedAt |
 | Product | id, name, brand, model, serial, categoryId, price, currency, purchaseDate, merchant, receiptId?, notes, createdAt, updatedAt |
 | Category | id, name, isBuiltIn |
 | ProductPhoto | id, productId, path, createdAt |
@@ -102,7 +104,7 @@ All data goes in the App Group container (`containerURL(forSecurityApplicationGr
 
 - Unlimited records with no payment or account.
 - Many products can link to one receipt.
-- OCR suggests values, and the user can correct every field.
+- OCR suggests values for purchase receipts and bank transfer screenshots, and the user can correct every field.
 - Warranty and return dates are calculated correctly and kept separate.
 - Upcoming deadlines appear on the dashboard.
 - A file shared from another app reaches `Inbox/` and appears in the app for review.
