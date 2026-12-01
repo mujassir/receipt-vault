@@ -54,7 +54,7 @@ enum ReceiptParser {
         "total", "subtotal", "vat", "tax invoice", "invoice", "receipt", "amount", "cash", "change", "mada", "visa",
         "mastercard", "card", "qty", "transfer", "beneficiary", "iban", "reference", "transaction", "parking", "ticket",
         "paid", "payment", "sar", "ر.س", "ريال", "فاتورة", "الإجمالي", "الاجمالي", "المجموع", "المبلغ", "ضريبة",
-        "تحويل", "المستفيد", "حوالة", "موقف", "مدى", "الكمية", "رقم العملية",
+        "تحويل", "المستفيد", "حوالة", "موقف", "مدى", "الكمية", "رقم العملية", "successful", "from account", "to account", "عملية ناجحة",
     ]
 
     /// True when OCR text reads like a receipt or transfer confirmation: several receipt words plus an amount.
@@ -95,6 +95,12 @@ enum ReceiptParser {
     private static let transferKeywords = [
         "transfer", "transferred", "beneficiary", "iban", "sent to", "money sent", "remittance",
         "sarie", "instant payment", "تحويل", "حوالة", "حواله", "المستفيد", "مستفيد", "آيبان", "ايبان",
+        // Banking-app confirmation screens
+        "transaction successful", "successful transaction", "transaction completed", "transaction complete",
+        "transfer successful", "transferred successfully", "payment successful", "operation successful",
+        "from account", "to account", "debit account", "credit account", "debited from", "credited to",
+        "عملية ناجحة", "تمت العملية بنجاح", "تمت بنجاح", "من حساب", "إلى حساب", "الى حساب",
+        "الحساب المحول منه", "الحساب المحول إليه", "الحساب المحول اليه",
     ]
 
     static func isTransfer(_ text: String) -> Bool {
@@ -260,7 +266,7 @@ enum ReceiptParser {
     // MARK: - Reference, bank, account
 
     private static let referenceLabels = [
-        "reference number", "reference no", "ref no", "ref. no", "ref #", "ref:", "reference", "transaction id",
+        "reference number", "reference no", "ref no", "ref. no", "ref #", "ref:", "ref ", "reference", "transaction id",
         "transaction no", "transaction number", "transaction ref", "transfer number", "transfer no", "operation number",
         "ticket no", "ticket number", "ticket #", "ticket", "invoice no", "invoice number", "invoice #", "receipt no", "receipt number", "receipt #", "order no", "order number", "rrn",
         "رقم العملية", "الرقم المرجعي", "رقم المرجع", "المرجع", "رقم الحوالة", "رقم التحويل", "رقم الفاتورة", "رقم الإيصال", "رقم التذكرة",
@@ -338,7 +344,8 @@ enum ReceiptParser {
     // MARK: - Names
 
     private static let beneficiaryLabels = [
-        "beneficiary name", "beneficiary", "recipient name", "recipient", "paid to", "sent to", "transfer to", "to account",
+        "beneficiary name", "beneficiary", "recipient name", "recipient", "paid to", "sent to", "transfer to",
+        "to account name", "to account", "credit account", "إلى حساب", "الى حساب", "الحساب المحول إليه", "الحساب المحول اليه",
         "اسم المستفيد", "المستفيد", "المستلم", "إلى", "الى",
     ]
 
