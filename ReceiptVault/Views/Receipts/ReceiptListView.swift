@@ -32,17 +32,11 @@ struct ReceiptListView: View {
                     } description: {
                         Text("Add bank transfers, grocery receipts and parking tickets. Scan paper, pick a screenshot, or share from any app.")
                     } actions: {
-                        if DocumentScanner.isAvailable {
-                            Button { showingScanner = true } label: {
-                                Label("Scan Receipt", systemImage: "camera.viewfinder")
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
                         AddReceiptMenu(showingScanner: $showingScanner, showingPhotos: $showingPhotos,
                                        showingFiles: $showingFiles) {
-                            Text(DocumentScanner.isAvailable ? "Other Ways to Add" : "Add Receipt")
+                            Text("Add Receipt")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedProminent)
                     }
                 } else {
                     List {
@@ -75,13 +69,6 @@ struct ReceiptListView: View {
             .navigationTitle("Receipts")
             .navigationDestination(for: Receipt.self) { ReceiptDetailView(receipt: $0) }
             .toolbar {
-                if DocumentScanner.isAvailable {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button { showingScanner = true } label: {
-                            Label("Scan Receipt", systemImage: "camera.viewfinder")
-                        }
-                    }
-                }
                 ToolbarItem(placement: .primaryAction) {
                     AddReceiptMenu(showingScanner: $showingScanner, showingPhotos: $showingPhotos,
                                    showingFiles: $showingFiles) {
