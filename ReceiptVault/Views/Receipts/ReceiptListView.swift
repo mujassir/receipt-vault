@@ -22,6 +22,7 @@ struct ReceiptListView: View {
     @State private var showingPhotos = false
     @State private var showingFiles = false
     @State private var pending: PendingDocument?
+    @State private var showingFinder = false
 
     var body: some View {
         NavigationStack {
@@ -32,7 +33,7 @@ struct ReceiptListView: View {
                     } description: {
                         Text("Add bank transfers, grocery receipts and parking tickets. Scan paper, pick a screenshot, or share from any app.")
                     } actions: {
-                        AddReceiptMenu(showingScanner: $showingScanner, showingPhotos: $showingPhotos,
+                        AddReceiptMenu(showingFinder: $showingFinder, showingPhotos: $showingPhotos,
                                        showingFiles: $showingFiles) {
                             Text("Add Receipt")
                         }
@@ -70,7 +71,7 @@ struct ReceiptListView: View {
             .navigationDestination(for: Receipt.self) { ReceiptDetailView(receipt: $0) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    AddReceiptMenu(showingScanner: $showingScanner, showingPhotos: $showingPhotos,
+                    AddReceiptMenu(showingFinder: $showingFinder, showingPhotos: $showingPhotos,
                                    showingFiles: $showingFiles) {
                         Label("Add Receipt", systemImage: "plus")
                     }
@@ -80,6 +81,9 @@ struct ReceiptListView: View {
                                             showingFiles: $showingFiles) { pending = $0 })
             .sheet(item: $pending) { document in
                 ReceiptEditorView(mode: .new(document))
+            }
+            .fullScreenCover(isPresented: $showingFinder) {
+                PhotoReceiptFinderView()
             }
         }
     }

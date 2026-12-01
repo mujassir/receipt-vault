@@ -142,6 +142,8 @@ final class Receipt {
     var repaidDate: Date?
     /// Parking receipts: vehicle plate number. Location/operator is kept in `merchant`.
     var plate: String = ""
+    /// Photos library asset this receipt was imported from, so library scans skip it next time.
+    var sourceAssetID: String = ""
     @Relationship(deleteRule: .nullify, inverse: \Product.receipt)
     var products: [Product]? = []
 

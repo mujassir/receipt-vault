@@ -26,6 +26,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Receipt Vault uses the camera to scan your receipts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Receipt Vault looks through your photos on this iPhone to find receipts and transfer screenshots. Photos never leave your device.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

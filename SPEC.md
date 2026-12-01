@@ -18,7 +18,8 @@ Phase 1 UI text is in English only. Keep all strings in localization files so Ar
 ## Features
 
 ### Adding receipts
-- Add a receipt from the camera (VisionKit document scanner: crop, perspective, enhance), Photos, Files, or the Share Sheet (images and PDFs).
+- Add a receipt from the Scan tab (camera (VisionKit document scanner: crop, perspective, enhance), one photo from Photos, Files, or the Share Sheet (images and PDFs).
+- **Find Receipts in Photos** (in the + menu): scans the photo library on-device for a chosen period (1 month, 3 months, 1 year, all). It skips photos with little text, then runs OCR on the rest and keeps those that read like a receipt. It shows progress and a live count, then a grid of the receipts it found (all selected; tap to deselect, touch and hold to preview). Selected photos are added as receipts, pre-filled from OCR. Photos already added are skipped on later scans (`sourceAssetID`). Needs Photos access; works with limited access too.
 - Run OCR on-device with Vision (English and Arabic, Arabic digits). The parser detects the type and suggests the fields below. OCR only fills empty fields; the user reviews and corrects every value. Keep the original file and the recognized text (used for search).
 
 ### Bank transfers
@@ -84,7 +85,7 @@ All data goes in the App Group container `group.com.mujassir.receiptvault`, not 
 
 | Entity | Fields |
 |---|---|
-| Receipt | id, type (transfer/grocery/parking/purchase=Other), merchant, purchaseDate, amount, currency, tax, reference, beneficiary, bank, accountHint, purpose (loan/service/other), isRepaid, repaidDate, plate, documentPath, ocrText, notes, tags, createdAt, updatedAt |
+| Receipt | id, type (transfer/grocery/parking/purchase=Other), merchant, purchaseDate, amount, currency, tax, reference, beneficiary, bank, accountHint, purpose (loan/service/other), isRepaid, repaidDate, plate, sourceAssetID, documentPath, ocrText, notes, tags, createdAt, updatedAt |
 | Product, Category, ProductPhoto, Warranty, ReturnRecord | Dormant: kept in the schema, no UI |
 
 - Use stable UUIDs everywhere, so records can sync in a later phase.

@@ -41,7 +41,7 @@ enum ReceiptReader {
     }
 
     /// Redraws with EXIF orientation applied and caps the size for speed.
-    private static func upright(_ image: UIImage, maxDimension: CGFloat) -> CGImage? {
+    static func upright(_ image: UIImage, maxDimension: CGFloat) -> CGImage? {
         let scale = min(1, maxDimension / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         let format = UIGraphicsImageRendererFormat()
@@ -51,7 +51,7 @@ enum ReceiptReader {
         }.cgImage
     }
 
-    private static func recognize(_ image: CGImage) -> [String] {
+    static func recognize(_ image: CGImage) -> [String] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true

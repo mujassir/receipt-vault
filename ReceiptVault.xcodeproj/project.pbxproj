@@ -15,12 +15,14 @@
 		3EE1C57B964116C10873D810 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9005346BCD86E2035A932D22 /* Persistence.swift */; };
 		42D87AE22F69B4666EC5CB35 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73106664F59CE0EA18855255 /* FileStore.swift */; };
 		5F1CC00DDB216AA63688DE8D /* ReceiptListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD880F2D75C784FCDCDB942 /* ReceiptListView.swift */; };
+		69CBFEB694FA12578973DBB1 /* PhotoReceiptFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1D5098FAEA39D51C89810A /* PhotoReceiptFinderView.swift */; };
 		850068A5D51FE92E5D227CDF /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F779D47B766931A9C37D59 /* Formatting.swift */; };
 		8759FD020FA4070637658FDB /* CurrencyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943235FC4EA9A0B4D8B8F0A5 /* CurrencyPicker.swift */; };
 		A86F3157BBA22C66D8A245D4 /* ReceiptDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED41D4AB55F41408132E5F4E /* ReceiptDetailView.swift */; };
 		AE30C95456BBA8CBF5FB4705 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021C72D47C3576A0A1400E5 /* SettingsView.swift */; };
 		AEB9834B6AEDFE88579F6502 /* ReceiptVaultShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C2A4256E941A947F45F544E3 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73106664F59CE0EA18855255 /* FileStore.swift */; };
+		CBDFC5D51CEA1BB7F7942F0B /* PhotoReceiptFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E068EB615F508CF6CFB510 /* PhotoReceiptFinder.swift */; };
 		CC13798BFBBFF65C472BDB6D /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE8043700886D6534A49CDF /* AppGroup.swift */; };
 		CFA0ABC6FDB3399F09F1162D /* Thumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F506516816C4591D909D567D /* Thumbnails.swift */; };
 		D7569C54FFDDB410C8287832 /* ReceiptImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F126393D314D9138E85BD79 /* ReceiptImport.swift */; };
@@ -61,7 +63,9 @@
 		0AD2F19A64DF4C1F338ABA4A /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		1A7A9C41FB1E722EAC10FB7F /* ReceiptEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptEditorView.swift; sourceTree = "<group>"; };
 		27459D612D00CCBE2C649879 /* ReceiptVaultShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ReceiptVaultShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A1D5098FAEA39D51C89810A /* PhotoReceiptFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReceiptFinderView.swift; sourceTree = "<group>"; };
 		3574448459825C316DD2D166 /* ReceiptVault.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReceiptVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		48E068EB615F508CF6CFB510 /* PhotoReceiptFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReceiptFinder.swift; sourceTree = "<group>"; };
 		4E14D4F5E82FE995DC8CAA65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		73106664F59CE0EA18855255 /* FileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStore.swift; sourceTree = "<group>"; };
 		8D641B1F69B92F53FE251AD6 /* ReceiptVaultApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptVaultApp.swift; sourceTree = "<group>"; };
@@ -111,6 +115,7 @@
 		2844BDE0AD0B006882F3E4CF /* Receipts */ = {
 			isa = PBXGroup;
 			children = (
+				2A1D5098FAEA39D51C89810A /* PhotoReceiptFinderView.swift */,
 				ED41D4AB55F41408132E5F4E /* ReceiptDetailView.swift */,
 				1A7A9C41FB1E722EAC10FB7F /* ReceiptEditorView.swift */,
 				9F126393D314D9138E85BD79 /* ReceiptImport.swift */,
@@ -169,6 +174,7 @@
 		B12035924806B40ACB25689B /* OCR */ = {
 			isa = PBXGroup;
 			children = (
+				48E068EB615F508CF6CFB510 /* PhotoReceiptFinder.swift */,
 				EC4ECE56641AC3D39F99D077 /* ReceiptParser.swift */,
 				03304ECA7F11E1F70AB07D2B /* ReceiptReader.swift */,
 			);
@@ -306,6 +312,8 @@
 				FB43F8AC0DBDF9E8F62EE313 /* LabeledRow.swift in Sources */,
 				34FE13527882465205E0CE82 /* Models.swift in Sources */,
 				3EE1C57B964116C10873D810 /* Persistence.swift in Sources */,
+				CBDFC5D51CEA1BB7F7942F0B /* PhotoReceiptFinder.swift in Sources */,
+				69CBFEB694FA12578973DBB1 /* PhotoReceiptFinderView.swift in Sources */,
 				A86F3157BBA22C66D8A245D4 /* ReceiptDetailView.swift in Sources */,
 				22C070AC31B2D0FA21AA59E0 /* ReceiptEditorView.swift in Sources */,
 				D7569C54FFDDB410C8287832 /* ReceiptImport.swift in Sources */,

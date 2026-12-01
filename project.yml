@@ -37,6 +37,7 @@ targets:
         CFBundleDevelopmentRegion: en
         AppGroupIdentifier: group.com.mujassir.receiptvault
         NSCameraUsageDescription: Receipt Vault uses the camera to scan your receipts.
+        NSPhotoLibraryUsageDescription: Receipt Vault looks through your photos on this iPhone to find receipts and transfer screenshots. Photos never leave your device.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

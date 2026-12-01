@@ -150,17 +150,16 @@ struct ReceiptSourceModifier: ViewModifier {
 }
 
 struct AddReceiptMenu<Label: View>: View {
-    @Binding var showingScanner: Bool
+    @Binding var showingFinder: Bool
     @Binding var showingPhotos: Bool
     @Binding var showingFiles: Bool
     @ViewBuilder var label: () -> Label
 
     var body: some View {
         Menu {
-            Button { showingScanner = true } label: {
-                SwiftUI.Label("Scan Receipt", systemImage: "doc.viewfinder")
+            Button { showingFinder = true } label: {
+                SwiftUI.Label("Find Receipts in Photos", systemImage: "sparkle.magnifyingglass")
             }
-            .disabled(!DocumentScanner.isAvailable)
             Button { showingPhotos = true } label: {
                 SwiftUI.Label("Choose from Photos", systemImage: "photo")
             }

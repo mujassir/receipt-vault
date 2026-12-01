@@ -48,6 +48,26 @@ enum ReceiptParser {
         return result
     }
 
+    // MARK: - Receipt detection (photo library scan)
+
+    private static let receiptVocabulary = [
+        "total", "subtotal", "vat", "tax invoice", "invoice", "receipt", "amount", "cash", "change", "mada", "visa",
+        "mastercard", "card", "qty", "transfer", "beneficiary", "iban", "reference", "transaction", "parking", "ticket",
+        "paid", "payment", "sar", "ر.س", "ريال", "فاتورة", "الإجمالي", "الاجمالي", "المجموع", "المبلغ", "ضريبة",
+        "تحويل", "المستفيد", "حوالة", "موقف", "مدى", "الكمية", "رقم العملية",
+    ]
+
+    /// True when OCR text reads like a receipt or transfer confirmation: several receipt words plus an amount.
+    static func looksLikeReceipt(_ rawLines: [String]) -> Bool {
+        let lines = rawLines.map(normalize).filter { !$0.isEmpty }
+        guard lines.count >= 3 else { return false }
+        let text = lower(lines.joined(separator: "\n"))
+        let hits = Set(receiptVocabulary.filter { text.contains($0) }).count
+        let hasAmount = lines.contains { !amounts(in: $0).isEmpty && currency(in: $0) != nil }
+            || lines.contains { amounts(in: $0).contains(where: \.hasDecimals) }
+        return hasAmount && (hits >= 3 || (hits >= 2 && isTransfer(text)))
+    }
+
     // MARK: - Normalization
 
     private static let arabicDigits: [Character: Character] = [
