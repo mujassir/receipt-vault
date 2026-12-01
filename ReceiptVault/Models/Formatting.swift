@@ -6,7 +6,11 @@ enum Currencies {
         "INR", "PKR", "JPY", "CNY", "CAD", "AUD", "CHF", "TRY",
     ]
 
+    static let defaultKey = "defaultCurrency"
+
+    /// The user's chosen default (Settings), else the device locale's currency, else SAR.
     static var defaultCode: String {
+        if let saved = UserDefaults.standard.string(forKey: defaultKey), !saved.isEmpty { return saved }
         let code = Locale.current.currency?.identifier ?? "SAR"
         return common.contains(code) ? code : "SAR"
     }

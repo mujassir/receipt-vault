@@ -16,6 +16,7 @@
 		850068A5D51FE92E5D227CDF /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F779D47B766931A9C37D59 /* Formatting.swift */; };
 		8759FD020FA4070637658FDB /* CurrencyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943235FC4EA9A0B4D8B8F0A5 /* CurrencyPicker.swift */; };
 		A86F3157BBA22C66D8A245D4 /* ReceiptDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED41D4AB55F41408132E5F4E /* ReceiptDetailView.swift */; };
+		AE30C95456BBA8CBF5FB4705 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021C72D47C3576A0A1400E5 /* SettingsView.swift */; };
 		BE369F98C4AA85F1FCBB63EF /* ProductListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3864820C483EDED167BA3F41 /* ProductListView.swift */; };
 		C2A4256E941A947F45F544E3 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73106664F59CE0EA18855255 /* FileStore.swift */; };
 		C9E3BD941B2584EF9BA30EFA /* ProductEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DC32F31E88E68CEB45F690 /* ProductEditorView.swift */; };
@@ -38,6 +39,7 @@
 		9005346BCD86E2035A932D22 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		943235FC4EA9A0B4D8B8F0A5 /* CurrencyPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyPicker.swift; sourceTree = "<group>"; };
 		9F126393D314D9138E85BD79 /* ReceiptImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptImport.swift; sourceTree = "<group>"; };
+		A021C72D47C3576A0A1400E5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A5F403C28A7F6CB2C6F2FCD5 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		B5F779D47B766931A9C37D59 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		C14818E322102A77984E7B57 /* DocumentViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentViewer.swift; sourceTree = "<group>"; };
@@ -101,11 +103,20 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		6361DB37700666CE13A33DF4 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				A021C72D47C3576A0A1400E5 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		83E39BB009676231DAC6178E /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				AAEDDFFC64C0DA6E8D4EFDEB /* Products */,
 				2844BDE0AD0B006882F3E4CF /* Receipts */,
+				6361DB37700666CE13A33DF4 /* Settings */,
 				4A27F11988705CC09BF2EEB6 /* Shared */,
 			);
 			path = Views;
@@ -234,6 +245,7 @@
 				D7569C54FFDDB410C8287832 /* ReceiptImport.swift in Sources */,
 				5F1CC00DDB216AA63688DE8D /* ReceiptListView.swift in Sources */,
 				F5910914E24EE3DDFAA29513 /* ReceiptVaultApp.swift in Sources */,
+				AE30C95456BBA8CBF5FB4705 /* SettingsView.swift in Sources */,
 				CFA0ABC6FDB3399F09F1162D /* Thumbnails.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

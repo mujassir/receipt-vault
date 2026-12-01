@@ -25,11 +25,14 @@ struct ReceiptVaultApp: App {
 struct RootView: View {
     var body: some View {
         TabView {
+            Tab("Receipts", systemImage: "doc.text") {
+                ReceiptListView()
+            }
             Tab("Products", systemImage: "shippingbox") {
                 ProductListView()
             }
-            Tab("Receipts", systemImage: "doc.text") {
-                ReceiptListView()
+            Tab("Settings", systemImage: "gearshape") {
+                SettingsView()
             }
         }
     }
